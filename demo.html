@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#1B2A4A">
+<title>Church Manager - Product Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#0F172A;color:#fff;min-height:100vh;overflow:hidden}
+.demo{max-width:500px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* Slides */
+.slide{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding:24px;opacity:0;transform:translateY(30px);transition:all .6s ease;pointer-events:none}
+.slide.active{opacity:1;transform:translateY(0);pointer-events:auto}
+
+/* Intro slide */
+.intro-logo{width:60px;height:60px;background:#D4A843;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:#1B2A4A;margin-bottom:20px}
+.intro-title{font-size:32px;font-weight:700;margin-bottom:8px}
+.intro-sub{font-size:16px;color:#D4A843;margin-bottom:24px}
+.intro-desc{font-size:14px;color:#94A3B8;line-height:1.6}
+
+/* Phone mockup */
+.phone{background:#1E293B;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);margin:16px 0;max-height:55vh;display:flex;flex-direction:column}
+.phone-header{background:#1B2A4A;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.phone-logo{width:24px;height:24px;background:#D4A843;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1B2A4A}
+.phone-title{font-size:12px;font-weight:600}
+.phone-body{background:#F4F5F7;padding:12px;overflow-y:auto;flex:1}
+.phone-tabs{background:#fff;border-top:1px solid #E5E7EB;display:flex;padding:6px 0;flex-shrink:0}
+.phone-tab{flex:1;text-align:center;font-size:9px;color:#6B7280;font-weight:500;padding:4px 0}
+.phone-tab.on{color:#1B2A4A;font-weight:600}
+
+/* Mini components inside phone */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.mini-stat{background:#fff;border-radius:6px;padding:8px}
+.mini-stat-v{font-size:18px;font-weight:700;color:#1B2A4A}
+.mini-stat-l{font-size:8px;color:#6B7280;margin-top:1px}
+.mini-card{background:#fff;border-radius:6px;padding:8px;margin-bottom:6px}
+.mini-card-t{font-size:8px;font-weight:600;color:#6B7280;text-transform:uppercase;margin-bottom:6px}
+.mini-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #F0F0F0}
+.mini-row:last-child{border:none}
+.mini-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;flex-shrink:0}
+.mini-av.pk{background:#F472B6}.mini-av.go{background:#D4A843;color:#1B2A4A}.mini-av.bl{background:#2A3F6E}
+.mini-name{font-size:10px;font-weight:600;color:#1A1A2E}
+.mini-sub{font-size:8px;color:#6B7280}
+.mini-wa{padding:2px 6px;background:#25D366;color:#fff;border-radius:4px;font-size:7px;font-weight:600;margin-left:auto}
+.mini-fcard{background:#fff;border-radius:6px;padding:8px;margin-bottom:5px;border-left:3px solid #D4A843}
+.mini-fname{font-size:10px;font-weight:700;color:#1A1A2E}
+.mini-farea{font-size:8px;color:#6B7280}
+.mini-tag{font-size:7px;padding:1px 5px;border-radius:8px;background:#EFF6FF;color:#2A3F6E;font-weight:500;display:inline-block;margin-top:3px;margin-right:3px}
+.mini-bar-bg{background:#E5E7EB;border-radius:3px;height:8px;overflow:hidden;margin-bottom:6px}
+.mini-bar{height:100%;border-radius:3px}
+.mini-search{background:#F4F5F7;border-radius:6px;padding:6px 8px;font-size:9px;color:#6B7280;margin-bottom:6px}
+
+/* Caption area */
+.caption{margin-top:16px}
+.cap-label{font-size:11px;color:#D4A843;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.cap-text{font-size:18px;font-weight:700;line-height:1.4}
+.cap-desc{font-size:13px;color:#94A3B8;margin-top:8px;line-height:1.5}
+
+/* Controls */
+.controls{position:absolute;bottom:24px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between}
+.dots{display:flex;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#334155;transition:all .3s}
+.dot.on{background:#D4A843;width:24px;border-radius:4px}
+.nav-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:4px}
+.nav-btn:active{background:rgba(255,255,255,.2)}
+.nav-btn.gold{background:#D4A843;color:#1B2A4A}
+
+/* Progress bar */
+.progress{position:absolute;top:0;left:0;right:0;height:3px;background:#1E293B}
+.progress-fill{height:100%;background:#D4A843;transition:width .3s}
+
+/* CTA slide */
+.cta-card{background:#1E293B;border-radius:16px;padding:24px;text-align:center;margin-top:20px}
+.cta-free{font-size:24px;font-weight:700;color:#059669;margin-bottom:4px}
+.cta-sub{font-size:13px;color:#94A3B8;margin-bottom:16px}
+.cta-contact{background:#D4A843;border-radius:10px;padding:14px;color:#1B2A4A;font-weight:600;font-size:14px;margin-bottom:8px}
+.cta-detail{font-size:12px;color:#94A3B8}
+.cta-link{display:block;margin-top:16px;padding:12px;background:#1B2A4A;border-radius:8px;color:#D4A843;text-decoration:none;font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+var ce=React.createElement,us=React.useState,ue=React.useEffect,ur=React.useRef;
+
+function App(){
+  var _s=us(0),slide=_s[0],setSlide=_s[1];
+  var total=7;
+  var timer=ur(null);
+  var AUTO_MS=5000;
+
+  function next(){setSlide(function(s){return s<total-1?s+1:s})}
+  function prev(){setSlide(function(s){return s>0?s-1:s})}
+
+  // Auto-advance
+  ue(function(){
+    if(slide>=total-1)return;
+    timer.current=setTimeout(next,AUTO_MS);
+    return function(){clearTimeout(timer.current)}
+  },[slide]);
+
+  // Touch swipe
+  var touchStart=ur(0);
+  function onTS(e){touchStart.current=e.touches[0].clientX}
+  function onTE(e){
+    var diff=touchStart.current-e.changedTouches[0].clientX;
+    if(Math.abs(diff)>50){if(diff>0)next();else prev();}
+  }
+
+  return ce("div",{className:"demo",onTouchStart:onTS,onTouchEnd:onTE},
+    // Progress
+    ce("div",{className:"progress"},ce("div",{className:"progress-fill",style:{width:((slide+1)/total*100)+"%"}})),
+
+    // Slide 0: Intro
+    ce("div",{className:"slide"+(slide===0?" active":"")},
+      ce("div",{className:"intro-logo"},"C"),
+      ce("div",{className:"intro-title"},"Church Manager"),
+      ce("div",{className:"intro-sub"},"Your church, simplified."),
+      ce("div",{className:"intro-desc"},"A complete digital solution to manage your church family, track birthdays, record offerings, and more. Built for Indian churches. Let us show you how it works.")),
+
+    // Slide 1: Dashboard + Birthdays
+    ce("div",{className:"slide"+(slide===1?" active":"")},
+      ce("div",{className:"phone"},
+        ce("div",{className:"phone-header"},ce("div",{className:"phone-logo"},"C"),ce("div",{className:"phone-title"},"Church Manager")),
+        ce("div",{className:"phone-body"},
+          ce("div",{className:"mini-stats"},
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v"},"10"),ce("div",{className:"mini-stat-l"},"Families")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v"},"25"),ce("div",{className:"mini-stat-l"},"Members")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v",style:{color:"#D97706"}},"3"),ce("div",{className:"mini-stat-l"},"Birthdays Today")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v"},"5"),ce("div",{className:"mini-stat-l"},"Groups"))),
+          ce("div",{className:"mini-card"},
+            ce("div",{className:"mini-card-t"},"Today's Birthdays"),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av pk"},"J"),ce("div",null,ce("div",{className:"mini-name"},"John Christodas"),ce("div",{className:"mini-sub"},"Turning 56")),ce("div",{className:"mini-wa"},"WhatsApp")),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av pk"},"E"),ce("div",null,ce("div",{className:"mini-name"},"Esther David"),ce("div",{className:"mini-sub"},"Turning 63")),ce("div",{className:"mini-wa"},"WhatsApp")),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av pk"},"T"),ce("div",null,ce("div",{className:"mini-name"},"Timothy Paulraj"),ce("div",{className:"mini-sub"},"Turning 41")),ce("div",{className:"mini-wa"},"WhatsApp")))),
+        ce("div",{className:"phone-tabs"},ce("div",{className:"phone-tab on"},"Home"),ce("div",{className:"phone-tab"},"Families"),ce("div",{className:"phone-tab"},"Records"),ce("div",{className:"phone-tab"},"Insights"))),
+      ce("div",{className:"caption"},
+        ce("div",{className:"cap-label"},"Dashboard"),
+        ce("div",{className:"cap-text"},"Never miss a birthday again"),
+        ce("div",{className:"cap-desc"},"See who has a birthday today. One tap to send a WhatsApp wish. No more checking diaries every morning."))),
+
+    // Slide 2: Family Directory
+    ce("div",{className:"slide"+(slide===2?" active":"")},
+      ce("div",{className:"phone"},
+        ce("div",{className:"phone-header"},ce("div",{className:"phone-logo"},"C"),ce("div",{className:"phone-title"},"Families")),
+        ce("div",{className:"phone-body"},
+          ce("div",{className:"mini-search"},"Search by name, area, or group..."),
+          ce("div",{className:"mini-fcard"},ce("div",{className:"mini-fname"},"Christodas Family"),ce("div",{className:"mini-farea"},"Vepery \u00B7 3 members"),ce("span",{className:"mini-tag"},"Choir")),
+          ce("div",{className:"mini-fcard"},ce("div",{className:"mini-fname"},"Samuel Family"),ce("div",{className:"mini-farea"},"Kilpauk \u00B7 3 members"),ce("span",{className:"mini-tag"},"Youth"),ce("span",{className:"mini-tag"},"Prayer Cell")),
+          ce("div",{className:"mini-fcard"},ce("div",{className:"mini-fname"},"Jeremiah Family"),ce("div",{className:"mini-farea"},"Egmore \u00B7 2 members"),ce("span",{className:"mini-tag"},"Women's Fellowship")),
+          ce("div",{className:"mini-fcard"},ce("div",{className:"mini-fname"},"David Family"),ce("div",{className:"mini-farea"},"Perambur \u00B7 3 members"),ce("span",{className:"mini-tag"},"Choir"),ce("span",{className:"mini-tag"},"Sunday School")),
+          ce("div",{className:"mini-fcard"},ce("div",{className:"mini-fname"},"Solomon Family"),ce("div",{className:"mini-farea"},"Purasawalkam \u00B7 2 members"),ce("span",{className:"mini-tag"},"Prayer Cell"))),
+        ce("div",{className:"phone-tabs"},ce("div",{className:"phone-tab"},"Home"),ce("div",{className:"phone-tab on"},"Families"),ce("div",{className:"phone-tab"},"Records"),ce("div",{className:"phone-tab"},"Insights"))),
+      ce("div",{className:"caption"},
+        ce("div",{className:"cap-label"},"Family Directory"),
+        ce("div",{className:"cap-text"},"Find any member in 2 seconds"),
+        ce("div",{className:"cap-desc"},"All families in one place. Search by name, area, or ministry group. Phone numbers one tap away."))),
+
+    // Slide 3: Family Detail
+    ce("div",{className:"slide"+(slide===3?" active":"")},
+      ce("div",{className:"phone"},
+        ce("div",{className:"phone-header"},ce("div",{className:"phone-logo"},"C"),ce("div",{className:"phone-title"},"Christodas Family")),
+        ce("div",{className:"phone-body"},
+          ce("div",{className:"mini-card"},
+            ce("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:6}},
+              ce("div",null,ce("div",{className:"mini-sub"},"Area"),ce("div",{className:"mini-name"},"Vepery")),
+              ce("div",{style:{textAlign:"right"}},ce("div",{className:"mini-sub"},"Phone"),ce("div",{className:"mini-name"},"9876543210"))),
+            ce("div",null,ce("div",{className:"mini-sub"},"Anniversary"),ce("div",{className:"mini-name"},"15 Jun 1998"))),
+          ce("div",{className:"mini-card"},
+            ce("div",{className:"mini-card-t"},"Members (3)"),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av bl"},"J"),ce("div",null,ce("div",{className:"mini-name"},"John Christodas"),ce("div",{className:"mini-sub"},"Head \u00B7 9876543210"))),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av bl"},"M"),ce("div",null,ce("div",{className:"mini-name"},"Mary Christodas"),ce("div",{className:"mini-sub"},"Spouse \u00B7 9876543220"))),
+            ce("div",{className:"mini-row"},ce("div",{className:"mini-av bl"},"D"),ce("div",null,ce("div",{className:"mini-name"},"Daniel Christodas"),ce("div",{className:"mini-sub"},"Son \u00B7 9876543230"))))),
+        ce("div",{className:"phone-tabs"},ce("div",{className:"phone-tab"},"Home"),ce("div",{className:"phone-tab on"},"Families"),ce("div",{className:"phone-tab"},"Records"),ce("div",{className:"phone-tab"},"Insights"))),
+      ce("div",{className:"caption"},
+        ce("div",{className:"cap-label"},"Family Profile"),
+        ce("div",{className:"cap-text"},"Complete family view"),
+        ce("div",{className:"cap-desc"},"All members, phone numbers, birthdays, anniversary, and ministry groups in one screen. Tap to call directly."))),
+
+    // Slide 4: Insights
+    ce("div",{className:"slide"+(slide===4?" active":"")},
+      ce("div",{className:"phone"},
+        ce("div",{className:"phone-header"},ce("div",{className:"phone-logo"},"C"),ce("div",{className:"phone-title"},"Offering Insights")),
+        ce("div",{className:"phone-body"},
+          ce("div",{className:"mini-stats"},
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v",style:{fontSize:14}},"\u20B91.2L"),ce("div",{className:"mini-stat-l"},"This Month")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v",style:{fontSize:14,color:"#059669"}},"+12%"),ce("div",{className:"mini-stat-l"},"vs Last Month")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v",style:{fontSize:14}},"8"),ce("div",{className:"mini-stat-l"},"Families")),
+            ce("div",{className:"mini-stat"},ce("div",{className:"mini-stat-v",style:{fontSize:14}},"\u20B915K"),ce("div",{className:"mini-stat-l"},"Avg/Family"))),
+          ce("div",{className:"mini-card"},
+            ce("div",{className:"mini-card-t"},"Monthly Trend"),
+            ["Jan","Feb","Mar","Apr","May","Jun"].map(function(m,i){
+              var w=[45,55,50,65,72,80][i];
+              return ce("div",{key:m,style:{display:"flex",alignItems:"center",gap:6,marginBottom:5}},
+                ce("div",{style:{width:26,fontSize:8,color:"#6B7280",textAlign:"right"}},m),
+                ce("div",{className:"mini-bar-bg",style:{flex:1}},ce("div",{className:"mini-bar",style:{width:w+"%",background:i===5?"#1B2A4A":"#D4A843"}})),
+                ce("div",{style:{width:35,fontSize:8,fontWeight:600,color:"#1B2A4A",textAlign:"right"}},"\u20B9"+[80,95,88,112,125,140][i]+"K"))})),
+          ce("div",{className:"mini-card"},
+            ce("div",{className:"mini-card-t"},"By Type"),
+            [["Tithe",60],["Offering",25],["Special",15]].map(function(t){
+              return ce("div",{key:t[0],style:{marginBottom:5}},
+                ce("div",{style:{display:"flex",justifyContent:"space-between",fontSize:9,marginBottom:2}},ce("span",{style:{fontWeight:600,color:"#1A1A2E"}},t[0]),ce("span",{style:{color:"#6B7280"}},t[1]+"%")),
+                ce("div",{className:"mini-bar-bg"},ce("div",{className:"mini-bar",style:{width:t[1]+"%",background:"#1B2A4A"}})))}))),
+        ce("div",{className:"phone-tabs"},ce("div",{className:"phone-tab"},"Home"),ce("div",{className:"phone-tab"},"Families"),ce("div",{className:"phone-tab"},"Records"),ce("div",{className:"phone-tab on"},"Insights"))),
+      ce("div",{className:"caption"},
+        ce("div",{className:"cap-label"},"Offering Insights"),
+        ce("div",{className:"cap-text"},"Understand your church finances"),
+        ce("div",{className:"cap-desc"},"Monthly trends, category breakdown, and growth tracking. No more calculator and ledger book."))),
+
+    // Slide 5: Upcoming Features
+    ce("div",{className:"slide"+(slide===5?" active":"")},
+      ce("div",{className:"caption",style:{marginTop:0,marginBottom:16}},
+        ce("div",{className:"cap-label"},"And Much More"),
+        ce("div",{className:"cap-text"},"It grows with your church"),
+        ce("div",{className:"cap-desc"},"Tell us what you need. We build it.")),
+      ce("div",{className:"phone",style:{maxHeight:"45vh"}},
+        ce("div",{className:"phone-header"},ce("div",{className:"phone-logo"},"C"),ce("div",{className:"phone-title"},"Upcoming Features")),
+        ce("div",{className:"phone-body"},
+          [
+            {icon:"\u2611",name:"Attendance Tracking",desc:"QR check-in, WhatsApp check-in, or mark absent only",color:"#EFF6FF"},
+            {icon:"\u2709",name:"WhatsApp Automation",desc:"Auto birthday wishes, event reminders, absence alerts",color:"#ECFDF5"},
+            {icon:"\u2606",name:"Event Management",desc:"VBS, Christmas, Easter planning with volunteer assignment",color:"#FDF2F8"},
+            {icon:"\u260E",name:"Bulk Communication",desc:"Send messages to all families or specific groups at once",color:"#FFFBEB"},
+            {icon:"\u2193",name:"Reports & Export",desc:"Annual giving statements, attendance reports, CSV downloads",color:"#F5F3FF"},
+            {icon:"\u2605",name:"Online Giving (UPI)",desc:"Accept offerings digitally via UPI and Razorpay",color:"#FBF6E9"},
+          ].map(function(f){
+            return ce("div",{key:f.name,style:{display:"flex",alignItems:"center",gap:8,padding:"6px 0",borderBottom:"1px solid #F0F0F0"}},
+              ce("div",{style:{width:28,height:28,borderRadius:6,background:f.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,flexShrink:0}},f.icon),
+              ce("div",null,
+                ce("div",{style:{fontSize:10,fontWeight:600,color:"#1A1A2E"}},f.name),
+                ce("div",{style:{fontSize:8,color:"#6B7280"}},f.desc)))}))),
+      ce("div",{className:"cap-desc",style:{marginTop:12,textAlign:"center",fontStyle:"italic",color:"#D4A843"}},"You ask. We build. Your church, your tool.")),
+
+    // Slide 6: CTA
+    ce("div",{className:"slide"+(slide===6?" active":"")},
+      ce("div",{className:"intro-logo"},"C"),
+      ce("div",{className:"intro-title"},"Ready to start?"),
+      ce("div",{className:"intro-sub"},"Your church deserves better than paper registers."),
+      ce("div",{className:"cta-card"},
+        ce("div",{className:"cta-free"},"Free to Try"),
+        ce("div",{className:"cta-sub"},"No payment. No commitment. We set everything up for you."),
+        ce("div",{className:"cta-contact"},"Rajesh Mohan"),
+        ce("div",{className:"cta-detail"},"rajumohan1998@gmail.com"),
+        ce("div",{className:"cta-detail"},"+91 9952042463"),
+        ce("a",{className:"cta-link",href:"https://wa.me/919952042463?text=Hi%20Rajesh%2C%20I%20am%20interested%20in%20Church%20Manager",target:"_blank"},"Message on WhatsApp"))),
+
+    // Controls
+    ce("div",{className:"controls"},
+      ce("div",{className:"dots"},Array.from({length:total},function(_,i){return ce("div",{key:i,className:"dot"+(i===slide?" on":""),onClick:function(){setSlide(i)}})})),
+      ce("div",{style:{display:"flex",gap:8}},
+        slide>0&&ce("button",{className:"nav-btn",onClick:prev},"\u2190"),
+        slide<total-1&&ce("button",{className:"nav-btn gold",onClick:next},"Next \u2192"),
+        slide===total-1&&ce("button",{className:"nav-btn gold",onClick:function(){setSlide(0)}},"\u21BB Replay")))
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(ce(App,null));
+</script>
+</body>
+</html>
