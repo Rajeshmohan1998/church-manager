@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAHM Church Manager</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%23D4A843'/><text x='50' y='68' text-anchor='middle' font-size='55' font-weight='bold' fill='%231B2A4A'>G</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#1B2A4A;--navy-light:#2A3F6E;--gold:#D4A843;--gold-soft:#FBF6E9;--bg:#F4F5F7;--white:#FFF;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;--green:#059669;--red:#DC2626;--blue-bg:#EFF6FF;--pink-bg:#FDF2F8;--amber-bg:#FFFBEB;--r:10px;--sh:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);--sh2:0 4px 12px rgba(0,0,0,.08)}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--navy);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s}
+.sb-brand{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-logo{display:flex;align-items:center;gap:10px}
+.sb-icon{width:36px;height:36px;background:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--navy);flex-shrink:0}
+.sb-logo h1{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.sb-logo p{font-size:11px;opacity:.6;margin-top:2px}
+.sb-nav{flex:1;padding:12px 0}
+.nb{display:flex;align-items:center;gap:12px;width:100%;padding:11px 20px;background:0 0;border:none;color:rgba(255,255,255,.6);cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;text-align:left;transition:all .15s}
+.nb:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.9)}
+.nb.on{background:rgba(255,255,255,.12);color:#fff}
+.nb.on svg{stroke:var(--gold)}
+.nb svg{flex-shrink:0}
+.ndiv{height:1px;background:rgba(255,255,255,.08);margin:8px 20px}
+.sb-foot{padding:16px 20px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;opacity:.4}
+.main{margin-left:240px;flex:1;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.topbar-t{font-size:20px;font-weight:700}
+.topbar-a{display:flex;gap:10px;align-items:center}
+.page{padding:28px 32px}
+.mh{display:none;background:var(--navy);color:#fff;padding:14px 16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.mh h1{font-size:16px;font-weight:700}
+.hb{background:0 0;border:none;color:#fff;cursor:pointer;padding:4px;display:flex}
+.mn{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.mn-in{display:flex}
+.mb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;background:0 0;border:none;cursor:pointer;color:var(--muted);font-size:10px;font-weight:500;font-family:inherit}
+.mb.on{color:var(--navy)}
+.mb.on svg{stroke:var(--gold)}
+.ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:99}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.ov.open{display:block}.main{margin-left:0}.mh{display:flex}.mn{display:block}.topbar{display:none}.page{padding:16px;padding-bottom:80px}}
+.card{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.ct{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
+.st{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.si{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.si.bl{background:var(--blue-bg);color:var(--navy)}.si.pk{background:var(--pink-bg);color:#DB2777}.si.am{background:var(--amber-bg);color:#D97706}.si.go{background:var(--gold-soft);color:var(--navy)}
+.sv{font-size:28px;font-weight:700;color:var(--navy)}.sl{font-size:13px;color:var(--muted);margin-top:2px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.cg{grid-template-columns:1fr}}
+.pr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}.pr:last-child{border-bottom:none}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#fff;flex-shrink:0}
+.av.pk{background:#F472B6}.av.go{background:var(--gold);color:var(--navy)}.av.bl{background:var(--navy-light)}
+.pn{font-weight:600;font-size:14px}.ps{font-size:12px;color:var(--muted)}
+.wa{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#25D366;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;font-family:inherit;margin-left:auto;flex-shrink:0}
+.wa:hover{opacity:.9}
+.sb2{display:flex;align-items:center;gap:10px;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:10px 14px}
+.sb2 input{border:none;outline:none;flex:1;font-size:14px;font-family:inherit;background:0 0}
+.sb2 svg{color:var(--muted);flex-shrink:0}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+.fc{background:var(--white);border-radius:var(--r);padding:16px;box-shadow:var(--sh);cursor:pointer;transition:box-shadow .15s;border-left:4px solid var(--gold)}
+.fc:hover{box-shadow:var(--sh2)}
+.fn{font-weight:700;font-size:16px}.fa{font-size:13px;color:var(--muted);margin-top:2px}
+.fm{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tg{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--blue-bg);color:var(--navy-light);font-weight:500}
+.db{display:flex;align-items:center;gap:8px;background:0 0;border:none;cursor:pointer;color:var(--navy);font-size:14px;font-weight:600;font-family:inherit;margin-bottom:16px}
+.db:hover{text-decoration:underline}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.dg{grid-template-columns:1fr}}
+.il{font-size:12px;color:var(--muted);margin-bottom:2px}.iv{font-size:15px;font-weight:600}
+.mc{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}.mc:last-child{border-bottom:none}
+.mn2{font-weight:600;font-size:14px}.mr{font-size:12px;color:var(--muted)}.mp{font-size:12px;color:var(--navy-light);display:flex;align-items:center;gap:4px}.mdob{font-size:11px;color:var(--muted)}
+.btn{padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s}
+.btn:hover{opacity:.9}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-p{background:var(--navy);color:#fff}.btn-o{background:0 0;border:1.5px solid var(--border);color:var(--text)}
+.btn-s{padding:7px 14px;font-size:13px}
+.btn-d{background:0 0;border:none;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;font-weight:500;padding:4px 8px}
+.arb{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border:2px dashed var(--border);border-radius:8px;background:0 0;cursor:pointer;width:100%;color:var(--muted);font-size:13px;font-weight:500;font-family:inherit;margin-top:10px}
+.arb:hover{border-color:var(--navy);color:var(--navy)}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}.dr:last-child{border-bottom:none}
+.df{font-weight:600;font-size:14px}.di{font-size:12px;color:var(--muted)}.da{font-weight:600;font-size:14px;color:var(--text)}
+.mbg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:300;display:flex;align-items:center;justify-content:center;animation:fi .15s;padding:20px}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.mbx{background:var(--white);border-radius:14px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mhd h2{font-size:18px;font-weight:700}
+.mcl{background:0 0;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex}
+.fgr{margin-bottom:16px}.fl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.fi,.fs{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:var(--white);transition:border-color .15s}
+.fi:focus,.fs:focus{outline:none;border-color:var(--navy)}
+.emp{text-align:center;padding:40px 20px;color:var(--muted)}.emp p{font-size:14px}
+</style>
+</head>
+<body>
+<div id="root"><div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:12px;font-family:Inter,sans-serif"><div style="width:36px;height:36px;border:3px solid #E5E7EB;border-top-color:#1B2A4A;border-radius:50%;animation:sp 1s linear infinite"></div><p style="color:#6B7280;font-size:14px">Loading...</p><style>@keyframes sp{to{transform:rotate(360deg)}}</style></div></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.onerror=function(m,u,l){document.getElementById("root").innerHTML='<div style="padding:40px;font-family:sans-serif;text-align:center"><h2 style="color:#DC2626">Error loading app</h2><p style="color:#666;margin:8px 0">'+m+'</p><button onclick="location.reload()" style="margin-top:16px;padding:10px 24px;background:#1B2A4A;color:#fff;border:none;border-radius:8px;cursor:pointer">Reload</button></div>'}</script>
+<script>
+const {useState,useMemo,useEffect}=React;
+const SK="gahm_v3";
+function ld(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r)}catch(e){}return null}
+function sv(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}}
+const now=new Date(),TM=now.getMonth(),TY=now.getFullYear();
+const tISO=TY+"-"+String(TM+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const tMD=tISO.slice(5);
+
+const SF=[
+  {id:"f1",fn:"Christodas",ar:"Vepery",ph:"9876543210",an:"1998-06-15",gr:["Choir"]},
+  {id:"f2",fn:"Samuel",ar:"Kilpauk",ph:"9876543211",an:"2005-03-22",gr:["Youth","Prayer Cell"]},
+  {id:"f3",fn:"Jeremiah",ar:"Egmore",ph:"9876543212",an:"2010-11-10",gr:["Women's Fellowship"]},
+  {id:"f4",fn:"David",ar:"Perambur",ph:"9876543213",an:"1995-01-28",gr:["Choir","Sunday School"]},
+  {id:"f5",fn:"Solomon",ar:"Purasawalkam",ph:"9876543214",an:"2008-12-06",gr:["Prayer Cell"]},
+  {id:"f6",fn:"Paulraj",ar:"Chetpet",ph:"9876543215",an:"2001-07-20",gr:["Youth"]},
+  {id:"f7",fn:"Immanuel",ar:"Vepery",ph:"9876543216",an:"2012-09-14",gr:["Sunday School"]},
+  {id:"f8",fn:"Gideon",ar:"Anna Nagar",ph:"9876543217",an:"1999-04-03",gr:["Choir","Prayer Cell"]},
+  {id:"f9",fn:"Jesudason",ar:"Chetpet",ph:"9876543218",an:"2003-05-17",gr:["Women's Fellowship"]},
+  {id:"f10",fn:"Rajkumar",ar:"Kilpauk",ph:"9876543219",an:"2007-08-25",gr:["Youth","Sunday School"]}
+];
+function bM(){return[
+  {id:"m1",fi:"f1",nm:"John Christodas",rl:"Head",ph:"9876543210",db:"1970-"+tMD},
+  {id:"m2",fi:"f1",nm:"Mary Christodas",rl:"Spouse",ph:"9876543220",db:"1975-08-12"},
+  {id:"m3",fi:"f1",nm:"Daniel Christodas",rl:"Son",ph:"9876543230",db:"2000-03-15"},
+  {id:"m4",fi:"f2",nm:"Peter Samuel",rl:"Head",ph:"9876543211",db:"1980-07-14"},
+  {id:"m5",fi:"f2",nm:"Grace Samuel",rl:"Spouse",ph:"9876543221",db:"1983-11-05"},
+  {id:"m6",fi:"f2",nm:"Joshua Samuel",rl:"Son",ph:"",db:"2010-04-22"},
+  {id:"m7",fi:"f3",nm:"Abraham Jeremiah",rl:"Head",ph:"9876543212",db:"1965-09-30"},
+  {id:"m8",fi:"f3",nm:"Sarah Jeremiah",rl:"Spouse",ph:"9876543222",db:"1968-02-14"},
+  {id:"m9",fi:"f4",nm:"Moses David",rl:"Head",ph:"9876543213",db:"1960-12-25"},
+  {id:"m10",fi:"f4",nm:"Esther David",rl:"Spouse",ph:"9876543223",db:"1963-"+tMD},
+  {id:"m11",fi:"f4",nm:"Ruth David",rl:"Daughter",ph:"9871234567",db:"1990-01-10"},
+  {id:"m12",fi:"f5",nm:"Elijah Solomon",rl:"Head",ph:"9876543214",db:"1978-07-07"},
+  {id:"m13",fi:"f5",nm:"Priscilla Solomon",rl:"Spouse",ph:"9876543224",db:"1980-03-28"},
+  {id:"m14",fi:"f6",nm:"Timothy Paulraj",rl:"Head",ph:"9876543215",db:"1985-"+tMD},
+  {id:"m15",fi:"f6",nm:"Lydia Paulraj",rl:"Spouse",ph:"9876543225",db:"1988-10-16"},
+  {id:"m16",fi:"f7",nm:"Joseph Immanuel",rl:"Head",ph:"9876543216",db:"1975-04-22"},
+  {id:"m17",fi:"f7",nm:"Rebecca Immanuel",rl:"Spouse",ph:"9876543226",db:"1978-12-01"},
+  {id:"m18",fi:"f8",nm:"Caleb Gideon",rl:"Head",ph:"9876543217",db:"1972-11-18"},
+  {id:"m19",fi:"f8",nm:"Hannah Gideon",rl:"Spouse",ph:"9876543227",db:"1976-05-30"},
+  {id:"m20",fi:"f8",nm:"Miriam Gideon",rl:"Daughter",ph:"",db:"2005-02-09"},
+  {id:"m21",fi:"f9",nm:"Stephen Jesudason",rl:"Head",ph:"9876543218",db:"1971-05-17"},
+  {id:"m22",fi:"f9",nm:"Elizabeth Jesudason",rl:"Spouse",ph:"9876543228",db:"1974-09-03"},
+  {id:"m23",fi:"f10",nm:"Andrew Rajkumar",rl:"Head",ph:"9876543219",db:"1982-01-30"},
+  {id:"m24",fi:"f10",nm:"Deborah Rajkumar",rl:"Spouse",ph:"9876543229",db:"1985-11-21"},
+  {id:"m25",fi:"f10",nm:"Samuel Rajkumar",rl:"Son",ph:"",db:"2012-08-15"}
+]}
+function bD(){const t=["Tithe","Offering","Special","Thanksgiving"],d=[];let id=1;
+  for(let w=0;w<10;w++){const dt=new Date(TY,TM-1,1+w*7);const ds=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+    SF.forEach(f=>{if(Math.random()>.3)d.push({id:"d"+(id++),fi:f.id,dt:ds,am:Math.round((Math.random()*4e3+500)/100)*100,tp:t[Math.floor(Math.random()*t.length)]})})};return d}
+
+const Ic={
+  Home:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}),React.createElement("polyline",{points:"9 22 9 12 15 12 15 22"})),
+  Users:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"}),React.createElement("circle",{cx:9,cy:7,r:4}),React.createElement("path",{d:"M23 21v-2a4 4 0 0 0-3-3.87"}),React.createElement("path",{d:"M16 3.13a4 4 0 0 1 0 7.75"})),
+  Book:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20"}),React.createElement("path",{d:"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"})),
+  Search:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("circle",{cx:11,cy:11,r:8}),React.createElement("line",{x1:21,y1:21,x2:16.65,y2:16.65})),
+  Plus:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("line",{x1:12,y1:5,x2:12,y2:19}),React.createElement("line",{x1:5,y1:12,x2:19,y2:12})),
+  X:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("line",{x1:18,y1:6,x2:6,y2:18}),React.createElement("line",{x1:6,y1:6,x2:18,y2:18})),
+  Cake:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"}),React.createElement("path",{d:"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"}),React.createElement("path",{d:"M2 21h20"})),
+  Heart:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"})),
+  Back:()=>React.createElement("svg",{width:16,height:16,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("line",{x1:19,y1:12,x2:5,y2:12}),React.createElement("polyline",{points:"12 19 5 12 12 5"})),
+  Phone:()=>React.createElement("svg",{width:14,height:14,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("path",{d:"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"})),
+  Menu:()=>React.createElement("svg",{width:22,height:22,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("line",{x1:3,y1:12,x2:21,y2:12}),React.createElement("line",{x1:3,y1:6,x2:21,y2:6}),React.createElement("line",{x1:3,y1:18,x2:21,y2:18})),
+  Chart:()=>React.createElement("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round"},React.createElement("line",{x1:18,y1:20,x2:18,y2:10}),React.createElement("line",{x1:12,y1:20,x2:12,y2:4}),React.createElement("line",{x1:6,y1:20,x2:6,y2:14})),
+};
+
+function fmt(n){return "\u20B9"+n.toLocaleString("en-IN")}
+function gmd(s){return s?s.slice(5):""}
+function fd(s){if(!s)return"";return new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+
+function App(){
+  const s=ld();
+  const[F,sF]=useState(s?s.F:SF);
+  const[M,sM]=useState(s?s.M:bM());
+  const[D,sD]=useState(s?s.D:bD());
+  const[pg,sPg]=useState("home");
+  const[sel,sSel]=useState(null);
+  const[mod,sMod]=useState(null);
+  const[q,sQ]=useState("");
+  const[dm,sDm]=useState(TY+"-"+String(TM+1).padStart(2,"0"));
+  const[so,sSo]=useState(false);
+
+  useEffect(function(){sv({F:F,M:M,D:D})},[F,M,D]);
+
+  const bdays=useMemo(function(){return M.filter(function(m){return gmd(m.db)===tMD})},[M]);
+  const annis=useMemo(function(){return F.filter(function(f){return gmd(f.an)===tMD})},[F]);
+  const upcoming=useMemo(function(){
+    var l=[];for(var i=1;i<=7;i++){var d=new Date(TY,TM,now.getDate()+i);
+      var k=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      M.filter(function(m){return gmd(m.db)===k}).forEach(function(m){l.push(Object.assign({},m,{upD:d.getDate()+" "+d.toLocaleDateString("en",{month:"short"})}))});
+    }return l;
+  },[M]);
+  var flt=useMemo(function(){
+    if(!q.trim())return F;var s=q.toLowerCase();
+    return F.filter(function(f){var fm=M.filter(function(m){return m.fi===f.id});
+      return f.fn.toLowerCase().includes(s)||f.ar.toLowerCase().includes(s)||f.gr.some(function(g){return g.toLowerCase().includes(s)})||fm.some(function(m){return m.nm.toLowerCase().includes(s)})});
+  },[F,M,q]);
+  var mD=useMemo(function(){return D.filter(function(d){return d.dt.startsWith(dm)})},[D,dm]);
+
+  function nav(p){sPg(p);sSel(null);sQ("");sSo(false)}
+  function addF(d){sF(function(p){return p.concat([Object.assign({},d,{id:"f"+Date.now(),gr:d.gr?d.gr.split(",").map(function(g){return g.trim()}).filter(Boolean):[]})])});sMod(null)}
+  function addM(fid,d){sM(function(p){return p.concat([Object.assign({},d,{id:"m"+Date.now(),fi:fid})])});sMod(null)}
+  function addD(d){sD(function(p){return p.concat([Object.assign({},d,{id:"d"+Date.now(),am:Number(d.am)})])});sMod(null)}
+  function delF(id){if(!confirm("Remove this family?"))return;sF(function(p){return p.filter(function(f){return f.id!==id})});sM(function(p){return p.filter(function(m){return m.fi!==id})});sD(function(p){return p.filter(function(d){return d.fi!==id})});sSel(null)}
+  function delM(id){if(!confirm("Remove?"))return;sM(function(p){return p.filter(function(m){return m.id!==id})})}
+
+  var titles={home:"Dashboard",members:"Families",records:"Records",insights:"Offering Insights"};
+  var sf=sel?F.find(function(f){return f.id===sel}):null;
+
+  return React.createElement("div",{className:"layout"},
+    React.createElement("div",{className:"sidebar"+(so?" open":"")},
+      React.createElement("div",{className:"sb-brand"},React.createElement("div",{className:"sb-logo"},React.createElement("div",{className:"sb-icon"},"G"),React.createElement("div",null,React.createElement("h1",null,"GAHM Church"),React.createElement("p",null,"Vepery, Chennai")))),
+      React.createElement("div",{className:"sb-nav"},
+        React.createElement("button",{className:"nb"+(pg==="home"?" on":""),onClick:function(){nav("home")}},React.createElement(Ic.Home,null)," Dashboard"),
+        React.createElement("button",{className:"nb"+(pg==="members"?" on":""),onClick:function(){nav("members")}},React.createElement(Ic.Users,null)," Families"),
+        React.createElement("div",{className:"ndiv"}),
+        React.createElement("button",{className:"nb"+(pg==="records"?" on":""),onClick:function(){nav("records")}},React.createElement(Ic.Book,null)," Records"),
+        React.createElement("button",{className:"nb"+(pg==="insights"?" on":""),onClick:function(){nav("insights")}},React.createElement(Ic.Chart,null)," Offering Insights")),
+      React.createElement("div",{className:"sb-foot"},"GAHM Church Manager v1.0")),
+    React.createElement("div",{className:"ov"+(so?" open":""),onClick:function(){sSo(false)}}),
+    React.createElement("div",{className:"mh"},
+      React.createElement("button",{className:"hb",onClick:function(){sSo(!so)}},React.createElement(Ic.Menu,null)),
+      React.createElement("h1",null,"GAHM Church"),
+      React.createElement("div",{style:{width:30}})),
+    React.createElement("div",{className:"main"},
+      React.createElement("div",{className:"topbar"},
+        React.createElement("div",{className:"topbar-t"},sel&&sf?sf.fn+" Family":titles[pg]||"Dashboard"),
+        React.createElement("div",{className:"topbar-a"},
+          pg==="members"&&!sel&&React.createElement("button",{className:"btn btn-p btn-s",onClick:function(){sMod("af")}},React.createElement(Ic.Plus,null)," Add Family"),
+          pg==="records"&&React.createElement("button",{className:"btn btn-p btn-s",onClick:function(){sMod("ad")}},React.createElement(Ic.Plus,null)," Record Entry"))),
+      React.createElement("div",{className:"page"},
+        pg==="home"&&React.createElement(Home,{F:F,M:M,bd:bdays,an:annis,up:upcoming,go:function(){nav("members")}}),
+        pg==="members"&&!sel&&React.createElement(Members,{F:flt,M:M,q:q,sQ:sQ,onSel:sSel,onAdd:function(){sMod("af")}}),
+        pg==="members"&&sel&&React.createElement(Detail,{f:sf,M:M.filter(function(m){return m.fi===sel}),D:D.filter(function(d){return d.fi===sel}),onBack:function(){sSel(null)},onAM:function(){sMod("am")},onDF:function(){delF(sel)},onDM:delM}),
+        pg==="records"&&React.createElement(Records,{F:F,D:mD,dm:dm,sDm:sDm,onAdd:function(){sMod("ad")}}),
+        pg==="insights"&&React.createElement(Insights,{F:F,M:M,D:D}))),
+    React.createElement("div",{className:"mn"},React.createElement("div",{className:"mn-in"},
+      React.createElement("button",{className:"mb"+(pg==="home"?" on":""),onClick:function(){nav("home")}},React.createElement(Ic.Home,null),React.createElement("span",null,"Home")),
+      React.createElement("button",{className:"mb"+(pg==="members"?" on":""),onClick:function(){nav("members")}},React.createElement(Ic.Users,null),React.createElement("span",null,"Families")),
+      React.createElement("button",{className:"mb"+(pg==="records"?" on":""),onClick:function(){nav("records")}},React.createElement(Ic.Book,null),React.createElement("span",null,"Records")),
+      React.createElement("button",{className:"mb"+(pg==="insights"?" on":""),onClick:function(){nav("insights")}},React.createElement(Ic.Chart,null),React.createElement("span",null,"Insights")))),
+    mod==="af"&&React.createElement(AFM,{onC:function(){sMod(null)},onS:addF}),
+    mod==="am"&&React.createElement(AMM,{onC:function(){sMod(null)},onS:function(d){addM(sel,d)}}),
+    mod==="ad"&&React.createElement(ADM,{F:F,onC:function(){sMod(null)},onS:addD})
+  );
+}
+
+function Home(p){
+  var gr=useMemo(function(){var s=new Set();p.F.forEach(function(f){f.gr.forEach(function(g){s.add(g)})});return s.size},[p.F]);
+  return React.createElement(React.Fragment,null,
+    React.createElement("div",{className:"sg"},
+      React.createElement("div",{className:"st"},React.createElement("div",{className:"si bl"},React.createElement(Ic.Users,null)),React.createElement("div",{className:"sv"},p.F.length),React.createElement("div",{className:"sl"},"Families")),
+      React.createElement("div",{className:"st"},React.createElement("div",{className:"si pk"},React.createElement(Ic.Heart,null)),React.createElement("div",{className:"sv"},p.M.length),React.createElement("div",{className:"sl"},"Members")),
+      React.createElement("div",{className:"st"},React.createElement("div",{className:"si am"},React.createElement(Ic.Cake,null)),React.createElement("div",{className:"sv"},p.bd.length),React.createElement("div",{className:"sl"},"Birthdays Today")),
+      React.createElement("div",{className:"st"},React.createElement("div",{className:"si go"},React.createElement(Ic.Users,null)),React.createElement("div",{className:"sv"},gr),React.createElement("div",{className:"sl"},"Groups"))),
+    React.createElement("div",{className:"cg"},
+      React.createElement("div",{className:"card"},
+        React.createElement("div",{className:"ch"},React.createElement("span",{className:"ct"},"Today's Birthdays")),
+        p.bd.length===0?React.createElement("p",{style:{fontSize:13,color:"var(--muted)"}},"No birthdays today"):
+        p.bd.map(function(m){return React.createElement("div",{className:"pr",key:m.id},
+          React.createElement("div",{className:"av pk"},m.nm.charAt(0)),
+          React.createElement("div",{style:{flex:1}},React.createElement("div",{className:"pn"},m.nm),React.createElement("div",{className:"ps"},"Turning "+(TY-parseInt(m.db.slice(0,4))))),
+          m.ph&&React.createElement("button",{className:"wa",onClick:function(){window.open("https://wa.me/91"+m.ph+"?text=Happy+Birthday+"+encodeURIComponent(m.nm.split(" ")[0])+"!+God+bless+you!","_blank")}},"WhatsApp"))})),
+      React.createElement("div",{className:"card"},
+        React.createElement("div",{className:"ch"},React.createElement("span",{className:"ct"},"Today's Anniversaries")),
+        p.an.length===0?React.createElement("p",{style:{fontSize:13,color:"var(--muted)"}},"No anniversaries today"):
+        p.an.map(function(f){return React.createElement("div",{className:"pr",key:f.id},
+          React.createElement("div",{className:"av go"},f.fn.charAt(0)),
+          React.createElement("div",null,React.createElement("div",{className:"pn"},f.fn+" Family"),React.createElement("div",{className:"ps"},(TY-parseInt(f.an.slice(0,4)))+" years")))}))),
+    p.up.length>0&&React.createElement("div",{className:"card",style:{marginTop:16}},
+      React.createElement("div",{className:"ch"},React.createElement("span",{className:"ct"},"Upcoming Birthdays (7 days)")),
+      p.up.map(function(m){return React.createElement("div",{className:"pr",key:m.id},
+        React.createElement("div",{className:"av pk",style:{opacity:.65}},m.nm.charAt(0)),
+        React.createElement("div",null,React.createElement("div",{className:"pn"},m.nm),React.createElement("div",{className:"ps"},m.upD)))})),
+    React.createElement("div",{className:"card",style:{marginTop:16}},
+      React.createElement("div",{className:"ch"},React.createElement("span",{className:"ct"},"Quick Actions")),
+      React.createElement("div",{style:{display:"flex",gap:10,flexWrap:"wrap"}},
+        React.createElement("button",{className:"btn btn-o btn-s",onClick:p.go},React.createElement(Ic.Users,null)," View All Families"),
+        React.createElement("button",{className:"btn btn-o btn-s",onClick:p.go},React.createElement(Ic.Search,null)," Search Members")))
+  );
+}
+
+function Members(p){
+  return React.createElement(React.Fragment,null,
+    React.createElement("div",{style:{display:"flex",gap:12,alignItems:"center",marginBottom:4}},
+      React.createElement("div",{className:"sb2",style:{flex:1}},
+        React.createElement(Ic.Search,null),
+        React.createElement("input",{type:"text",placeholder:"Search by name, area, or group...",value:p.q,onChange:function(e){p.sQ(e.target.value)}}),
+        p.q&&React.createElement("button",{onClick:function(){p.sQ("")},style:{background:"none",border:"none",cursor:"pointer",display:"flex"}},React.createElement(Ic.X,null)))),
+    React.createElement("p",{style:{fontSize:13,color:"var(--muted)",margin:"12px 0"}},p.F.length+" families found"),
+    React.createElement("div",{className:"fg"},
+      p.F.map(function(f){var fm=p.M.filter(function(m){return m.fi===f.id});
+        return React.createElement("div",{className:"fc",key:f.id,onClick:function(){p.onSel(f.id)}},
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}},
+            React.createElement("div",null,React.createElement("div",{className:"fn"},f.fn+" Family"),React.createElement("div",{className:"fa"},f.ar+" \u00B7 "+fm.length+" member"+(fm.length!==1?"s":""))),
+            f.ph&&React.createElement("a",{href:"tel:"+f.ph,onClick:function(e){e.stopPropagation()},style:{color:"var(--navy-light)",display:"flex",padding:4}},React.createElement(Ic.Phone,null))),
+          f.gr.length>0&&React.createElement("div",{className:"fm"},f.gr.map(function(g){return React.createElement("span",{className:"tg",key:g},g)})))})),
+    p.F.length===0&&React.createElement("div",{className:"emp"},React.createElement("p",null,"No families found"))
+  );
+}
+
+function Detail(p){
+  if(!p.f)return null;
+  return React.createElement(React.Fragment,null,
+    React.createElement("button",{className:"db",onClick:p.onBack},React.createElement(Ic.Back,null)," Back to Families"),
+    React.createElement("div",{className:"dg"},
+      React.createElement("div",{className:"card"},
+        React.createElement("div",{className:"ct",style:{marginBottom:16}},"Family Info"),
+        React.createElement("div",{style:{marginBottom:12}},React.createElement("div",{className:"il"},"Area"),React.createElement("div",{className:"iv"},p.f.ar||"\u2014")),
+        React.createElement("div",{style:{marginBottom:12}},React.createElement("div",{className:"il"},"Phone"),React.createElement("div",{className:"iv"},p.f.ph?React.createElement("a",{href:"tel:"+p.f.ph,style:{color:"var(--navy)",textDecoration:"none"}},p.f.ph):"\u2014")),
+        p.f.an&&React.createElement("div",{style:{marginBottom:12}},React.createElement("div",{className:"il"},"Anniversary"),React.createElement("div",{className:"iv"},fd(p.f.an))),
+        p.f.gr.length>0&&React.createElement("div",null,React.createElement("div",{className:"il"},"Groups"),React.createElement("div",{className:"fm",style:{marginTop:4}},p.f.gr.map(function(g){return React.createElement("span",{className:"tg",key:g},g)}))),
+        React.createElement("div",{style:{marginTop:16}},React.createElement("button",{className:"btn-d",onClick:p.onDF},"Remove Family"))),
+      React.createElement("div",{className:"card"},
+        React.createElement("div",{className:"ch"},React.createElement("span",{className:"ct"},"Members ("+p.M.length+")")),
+        p.M.map(function(m){return React.createElement("div",{className:"mc",key:m.id},
+          React.createElement("div",{className:"av bl"},m.nm.charAt(0)),
+          React.createElement("div",{style:{flex:1}},
+            React.createElement("div",{className:"mn2"},m.nm),
+            React.createElement("div",{className:"mr"},m.rl),
+            m.ph&&React.createElement("div",{className:"mp"},React.createElement(Ic.Phone,null)," ",React.createElement("a",{href:"tel:"+m.ph,style:{color:"inherit",textDecoration:"none"}},m.ph)),
+            m.db&&React.createElement("div",{className:"mdob"},"Born: "+fd(m.db))),
+          React.createElement("button",{className:"btn-d",onClick:function(){p.onDM(m.id)},style:{fontSize:16}},"\u2715"))}),
+        React.createElement("button",{className:"arb",onClick:p.onAM},React.createElement(Ic.Plus,null)," Add Member")))
+  );
+}
+
+function Records(p){
+  var sorted=p.D.slice().sort(function(a,b){return b.dt.localeCompare(a.dt)});
+  var total=p.D.reduce(function(s,d){return s+d.am},0);
+  return React.createElement(React.Fragment,null,
+    React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:12,marginBottom:16}},
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
+        React.createElement("span",{style:{fontSize:13,fontWeight:600,color:"var(--muted)"}},"Month:"),
+        React.createElement("input",{type:"month",value:p.dm,onChange:function(e){p.sDm(e.target.value)},style:{fontFamily:"inherit",fontSize:14,fontWeight:600,padding:"8px 12px",border:"1.5px solid var(--border)",borderRadius:8,background:"var(--white)"}})),
+      React.createElement("div",{style:{display:"flex",gap:16,alignItems:"center"}},
+        React.createElement("span",{style:{fontSize:18,fontWeight:700,color:"var(--navy)"}},fmt(total)),
+        React.createElement("span",{style:{fontSize:13,color:"var(--muted)"}},p.D.length+" entries"))),
+    React.createElement("div",{className:"card"},
+      sorted.length===0?React.createElement("div",{className:"emp"},React.createElement("p",null,"No entries for this month")):
+      sorted.map(function(d){var f=p.F.find(function(x){return x.id===d.fi});
+        return React.createElement("div",{className:"dr",key:d.id},
+          React.createElement("div",null,React.createElement("div",{className:"df"},f?f.fn+" Family":"Unknown"),React.createElement("div",{className:"di"},d.tp+" \u00B7 "+fd(d.dt))),
+          React.createElement("div",{className:"da"},fmt(d.am)))}))
+  );
+}
+
+function Insights(p){
+  var months=[];
+  for(var i=0;i<6;i++){
+    var mm=TM-i;var yy=TY;
+    while(mm<0){mm+=12;yy--}
+    var key=yy+"-"+String(mm+1).padStart(2,"0");
+    var mDons=p.D.filter(function(d){return d.dt.startsWith(key)});
+    var total=mDons.reduce(function(s,d){return s+d.am},0);
+    var fams=new Set();mDons.forEach(function(d){fams.add(d.fi)});
+    var byType={};mDons.forEach(function(d){byType[d.tp]=(byType[d.tp]||0)+d.am});
+    var label=new Date(yy,mm,1).toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+    months.push({key:key,label:label,total:total,count:mDons.length,famCount:fams.size,byType:byType});
+  }
+  var maxTotal=Math.max.apply(null,months.map(function(m){return m.total}))||1;
+  var cur=months[0];var prev=months[1];
+  var trend=prev.total>0?((cur.total-prev.total)/prev.total*100).toFixed(1):0;
+  var avgPerFam=cur.famCount>0?Math.round(cur.total/cur.famCount):0;
+
+  var typeColors={Tithe:"1B2A4A",Offering:"2A3F6E",Special:"D4A843",Thanksgiving:"059669"};
+  var typeEntries=Object.keys(cur.byType).sort(function(a,b){return cur.byType[b]-cur.byType[a]});
+  var typeMax=typeEntries.length>0?cur.byType[typeEntries[0]]:1;
+
+  var allTimeTot=p.D.reduce(function(s,d){return s+d.am},0);
+  var allFams=new Set();p.D.forEach(function(d){allFams.add(d.fi)});
+
+  return React.createElement(React.Fragment,null,
+    // Summary stats
+    React.createElement("div",{className:"sg"},
+      React.createElement("div",{className:"st"},
+        React.createElement("div",{className:"sv"},fmt(cur.total)),
+        React.createElement("div",{className:"sl"},"This Month ("+cur.label+")")),
+      React.createElement("div",{className:"st"},
+        React.createElement("div",{className:"sv",style:{color:Number(trend)>=0?"#059669":"#DC2626"}},(Number(trend)>=0?"+":"")+trend+"%"),
+        React.createElement("div",{className:"sl"},"vs Last Month")),
+      React.createElement("div",{className:"st"},
+        React.createElement("div",{className:"sv"},String(cur.famCount)),
+        React.createElement("div",{className:"sl"},"Families Contributed")),
+      React.createElement("div",{className:"st"},
+        React.createElement("div",{className:"sv"},fmt(avgPerFam)),
+        React.createElement("div",{className:"sl"},"Avg per Family"))
+    ),
+
+    // Monthly trend - bar chart
+    React.createElement("div",{className:"card"},
+      React.createElement("div",{className:"ct",style:{marginBottom:20}},"Monthly Trend (Last 6 Months)"),
+      months.slice().reverse().map(function(m){
+        var pct=maxTotal>0?Math.round(m.total/maxTotal*100):0;
+        return React.createElement("div",{key:m.key,style:{display:"flex",alignItems:"center",gap:12,marginBottom:12}},
+          React.createElement("div",{style:{width:60,fontSize:12,color:"var(--muted)",textAlign:"right",flexShrink:0}},m.label),
+          React.createElement("div",{style:{flex:1,background:"var(--border)",borderRadius:6,height:28,overflow:"hidden"}},
+            React.createElement("div",{style:{width:pct+"%",height:"100%",background:m.key===cur.key?"linear-gradient(90deg,#1B2A4A,#2A3F6E)":"#D4A843",borderRadius:6,transition:"width 0.5s",minWidth:pct>0?"4px":"0"}})),
+          React.createElement("div",{style:{width:80,fontSize:13,fontWeight:600,color:"var(--navy)",flexShrink:0}},fmt(m.total))
+        );
+      })
+    ),
+
+    // Breakdown by type
+    React.createElement("div",{className:"card"},
+      React.createElement("div",{className:"ct",style:{marginBottom:20}},"This Month by Type"),
+      typeEntries.length===0?React.createElement("p",{style:{fontSize:13,color:"var(--muted)"}},"No data this month"):
+      typeEntries.map(function(tp){
+        var amt=cur.byType[tp];
+        var pct=cur.total>0?Math.round(amt/cur.total*100):0;
+        var barPct=typeMax>0?Math.round(amt/typeMax*100):0;
+        var col=typeColors[tp]||"6B7280";
+        return React.createElement("div",{key:tp,style:{marginBottom:14}},
+          React.createElement("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
+            React.createElement("span",{style:{fontSize:14,fontWeight:600,color:"var(--text)"}},tp),
+            React.createElement("span",{style:{fontSize:14,fontWeight:600,color:"var(--navy)"}},fmt(amt)+" ("+pct+"%)")),
+          React.createElement("div",{style:{background:"var(--border)",borderRadius:6,height:10,overflow:"hidden"}},
+            React.createElement("div",{style:{width:barPct+"%",height:"100%",background:"#"+col,borderRadius:6,transition:"width 0.5s"}}))
+        );
+      })
+    ),
+
+    // Overall summary
+    React.createElement("div",{className:"card"},
+      React.createElement("div",{className:"ct",style:{marginBottom:16}},"All Time Summary"),
+      React.createElement("div",{style:{display:"flex",gap:24,flexWrap:"wrap"}},
+        React.createElement("div",null,
+          React.createElement("div",{style:{fontSize:24,fontWeight:700,color:"var(--navy)"}},fmt(allTimeTot)),
+          React.createElement("div",{style:{fontSize:12,color:"var(--muted)"}},"Total Collections")),
+        React.createElement("div",null,
+          React.createElement("div",{style:{fontSize:24,fontWeight:700,color:"var(--navy)"}},String(p.D.length)),
+          React.createElement("div",{style:{fontSize:12,color:"var(--muted)"}},"Total Entries")),
+        React.createElement("div",null,
+          React.createElement("div",{style:{fontSize:24,fontWeight:700,color:"var(--navy)"}},String(allFams.size)),
+          React.createElement("div",{style:{fontSize:12,color:"var(--muted)"}},"Contributing Families"))
+      )
+    )
+  );
+}
+
+function AFM(p){
+  var _=useState({fn:"",ar:"",ph:"",an:"",gr:""});var f=_[0],sF=_[1];
+  return React.createElement("div",{className:"mbg",onClick:p.onC},React.createElement("div",{className:"mbx",onClick:function(e){e.stopPropagation()}},
+    React.createElement("div",{className:"mhd"},React.createElement("h2",null,"Add New Family"),React.createElement("button",{className:"mcl",onClick:p.onC},React.createElement(Ic.X,null))),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Family Name *"),React.createElement("input",{className:"fi",placeholder:"e.g. Christodas",value:f.fn,onChange:function(e){sF(Object.assign({},f,{fn:e.target.value}))},autoFocus:true})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Area / Address"),React.createElement("input",{className:"fi",placeholder:"e.g. Vepery",value:f.ar,onChange:function(e){sF(Object.assign({},f,{ar:e.target.value}))}})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Phone Number"),React.createElement("input",{className:"fi",type:"tel",placeholder:"e.g. 9876543210",value:f.ph,onChange:function(e){sF(Object.assign({},f,{ph:e.target.value}))}})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Wedding Anniversary"),React.createElement("input",{className:"fi",type:"date",value:f.an,onChange:function(e){sF(Object.assign({},f,{an:e.target.value}))}})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Groups (comma-separated)"),React.createElement("input",{className:"fi",placeholder:"e.g. Choir, Youth, Prayer Cell",value:f.gr,onChange:function(e){sF(Object.assign({},f,{gr:e.target.value}))}})),
+    React.createElement("button",{className:"btn btn-p",style:{width:"100%"},onClick:function(){f.fn.trim()&&p.onS(f)},disabled:!f.fn.trim()},"Add Family")));
+}
+
+function AMM(p){
+  var _=useState({nm:"",rl:"Head",ph:"",db:""});var f=_[0],sF=_[1];
+  return React.createElement("div",{className:"mbg",onClick:p.onC},React.createElement("div",{className:"mbx",onClick:function(e){e.stopPropagation()}},
+    React.createElement("div",{className:"mhd"},React.createElement("h2",null,"Add Family Member"),React.createElement("button",{className:"mcl",onClick:p.onC},React.createElement(Ic.X,null))),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Full Name *"),React.createElement("input",{className:"fi",placeholder:"e.g. John Christodas",value:f.nm,onChange:function(e){sF(Object.assign({},f,{nm:e.target.value}))},autoFocus:true})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Relation"),React.createElement("select",{className:"fs",value:f.rl,onChange:function(e){sF(Object.assign({},f,{rl:e.target.value}))}},["Head","Spouse","Son","Daughter","Father","Mother","Other"].map(function(o){return React.createElement("option",{key:o},o)}))),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Phone Number"),React.createElement("input",{className:"fi",type:"tel",placeholder:"e.g. 9876543210",value:f.ph,onChange:function(e){sF(Object.assign({},f,{ph:e.target.value}))}})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Date of Birth"),React.createElement("input",{className:"fi",type:"date",value:f.db,onChange:function(e){sF(Object.assign({},f,{db:e.target.value}))}})),
+    React.createElement("button",{className:"btn btn-p",style:{width:"100%"},onClick:function(){f.nm.trim()&&p.onS(f)},disabled:!f.nm.trim()},"Add Member")));
+}
+
+function ADM(p){
+  var _=useState({fi:p.F[0]?p.F[0].id:"",dt:tISO,am:"",tp:"Tithe"});var f=_[0],sF=_[1];
+  return React.createElement("div",{className:"mbg",onClick:p.onC},React.createElement("div",{className:"mbx",onClick:function(e){e.stopPropagation()}},
+    React.createElement("div",{className:"mhd"},React.createElement("h2",null,"Record Entry"),React.createElement("button",{className:"mcl",onClick:p.onC},React.createElement(Ic.X,null))),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Family *"),React.createElement("select",{className:"fs",value:f.fi,onChange:function(e){sF(Object.assign({},f,{fi:e.target.value}))}},p.F.slice().sort(function(a,b){return a.fn.localeCompare(b.fn)}).map(function(x){return React.createElement("option",{key:x.id,value:x.id},x.fn+" Family")}))),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Date *"),React.createElement("input",{className:"fi",type:"date",value:f.dt,onChange:function(e){sF(Object.assign({},f,{dt:e.target.value}))}})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Amount *"),React.createElement("input",{className:"fi",type:"number",placeholder:"e.g. 1000",value:f.am,onChange:function(e){sF(Object.assign({},f,{am:e.target.value}))},autoFocus:true})),
+    React.createElement("div",{className:"fgr"},React.createElement("label",{className:"fl"},"Type"),React.createElement("select",{className:"fs",value:f.tp,onChange:function(e){sF(Object.assign({},f,{tp:e.target.value}))}},["Tithe","Offering","Special","Thanksgiving","Building Fund","Mission"].map(function(o){return React.createElement("option",{key:o},o)}))),
+    React.createElement("button",{className:"btn btn-p",style:{width:"100%"},onClick:function(){f.fi&&f.am&&f.dt&&p.onS(f)},disabled:!f.fi||!f.am||!f.dt},"Save Entry")));
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App,null));
+</script>
+</body>
+</html>
